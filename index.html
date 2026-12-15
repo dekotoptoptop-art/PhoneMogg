@@ -53,6 +53,7 @@ tr:last-child td,tr:last-child th{border-bottom:0}
 .pack span{color:var(--mute)}
 .p svg{display:block;margin-bottom:8px}
 button.buy{border:0}
+.wallet[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.p{transition:none}}
 </style>
 </head>
@@ -147,7 +148,7 @@ draw();
 }
 function draw(){upd();drawGrid();drawTable();}
 function drawTable(){
-if(sel.length>=2&&!ST.u[ukey()]){gate();return;}
+if(LIMITS&&sel.length>=2&&!ST.u[ukey()]){gate();return;}
 renderTable();
 }
 function renderTable(){
@@ -188,7 +189,8 @@ try{var raw=localStorage.getItem("pm1");if(raw)ST=JSON.parse(raw);}catch(e){}
 if(ST.day!==today()){ST.day=today();ST.free=1+Math.floor(Math.random()*2);ST.bonus=ST.bonus||0;ST.u={};}
 function save(){try{localStorage.setItem("pm1",JSON.stringify(ST));}catch(e){}}
 function ukey(){return sel.slice().sort().join("-");}
-function upd(){document.getElementById("bal").textContent="Сегодня осталось: "+(ST.free+ST.bonus)+" ("+ST.free+" бесплатных, "+ST.bonus+" купленных)";}
+var LIMITS=false;
+function upd(){document.querySelector(".wallet").hidden=!LIMITS;document.getElementById("bal").textContent="Сегодня осталось: "+(ST.free+ST.bonus)+" ("+ST.free+" бесплатных, "+ST.bonus+" купленных)";}
 function gate(){
 var t=ST.free+ST.bonus;
 if(t>0){
