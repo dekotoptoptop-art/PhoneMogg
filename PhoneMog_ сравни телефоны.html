@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PhoneMog: сравни телефоны</title>
+<meta name="claude:search" content="Сайт для сравнения смартфонов. Выбираешь до трёх телефонов и видишь таблицу характеристик, где лучшие значения подсвечены. Светлый и тёмный режимы, удобно с телефона. Похож на GSMArena-сравнение.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14172b;--mute:#5d647d;--line:#d9deea;--acc:#2f5bff;--accink:#fff;--best:#0e8a47;--bestbg:#dff5e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131f;--card:#1a1f31;--ink:#eef0f8;--mute:#9aa2bd;--line:#2c3350;--acc:#6f8cff;--accink:#10131f;--best:#58d68d;--bestbg:#17382a}}
+:root[data-theme="dark"]{--bg:#10131f;--card:#1a1f31;--ink:#eef0f8;--mute:#9aa2bd;--line:#2c3350;--acc:#6f8cff;--accink:#10131f;--best:#58d68d;--bestbg:#17382a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:Unbounded,Manrope,sans-serif;font-size:clamp(26px,6vw,40px);line-height:1.1;margin:8px 0 10px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:52ch}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}
+.bar b{font-family:Unbounded,Manrope,sans-serif;font-size:15px}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px}
+.ghost:focus-visible,.p:focus-visible,.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:440px;overflow-y:auto;padding:2px}
+.tools{display:flex;gap:10px;margin:0 0 12px}
+.tools input,.tools select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.tools input{flex:1}
+.none{grid-column:1/-1;color:var(--mute);padding:12px}
+.p{background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;text-align:left;transition:border-color .15s,transform .15s}
+.p small{display:block;color:var(--mute)}
+.p strong{display:block;font-size:16px;margin:2px 0 6px}
+.p span{font-size:13px;color:var(--mute)}
+.p[aria-pressed="true"]{border-color:var(--acc);background:var(--bestbg)}
+.p[aria-pressed="true"] strong::after{content:" ✓";color:var(--best)}
+#msg{min-height:22px;color:var(--mute);font-size:14px;margin:10px 0}
+.res{margin-top:22px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--mute)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Unbounded,Manrope,sans-serif;font-size:14px;font-weight:600}
+tbody th{font-family:Manrope,sans-serif;font-weight:600;color:var(--mute);font-size:14px;white-space:nowrap}
+td.best{background:var(--bestbg);color:var(--best);font-weight:700}
+tr:last-child td,tr:last-child th{border-bottom:0}
+.buy{display:inline-block;background:var(--acc);color:var(--accink);text-decoration:none;font-weight:700;border-radius:999px;padding:8px 16px}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+.wallet{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+.shop{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+.shop h2{font-family:Unbounded,Manrope,sans-serif;font-size:18px;margin:0 0 6px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.pack{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pack span{color:var(--mute)}
+.p svg{display:block;margin-bottom:8px}
+button.buy{border:0}
+@media(prefers-reduced-motion:reduce){.p{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Сравни телефоны за минуту</h1>
+<p class="sub">Выбери до трёх моделей, и мы покажем, у какой лучше батарея, экран, камера и вес.</p>
+<div class="wallet"><span id="bal"></span><button class="ghost" id="shopbtn" type="button">Магазин</button></div>
+<section class="shop" id="shop" hidden></section>
+<div class="bar"><b>Модели</b><button class="ghost" id="clear" type="button">Сбросить выбор</button></div>
+<div class="tools"><input id="q" type="search" placeholder="Найти телефон" aria-label="Найти телефон"><select id="br" aria-label="Бренд"></select></div>
+<div class="grid" id="grid"></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div class="res" id="res"></div>
+<p class="note">Характеристики примерные, проверь их по сайтам производителей перед публикацией.</p>
+</div>
+<script>
+var AFF="#";
+var PH=[
+{n:"iPhone 16",b:"Apple",scr:6.1,hz:60,chip:"Apple A18",ram:8,bat:3561,cam:48,w:170,os:"iOS"},
+{n:"Galaxy S25",b:"Samsung",scr:6.2,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:4000,cam:50,w:162,os:"Android"},
+{n:"Pixel 9",b:"Google",scr:6.3,hz:120,chip:"Tensor G4",ram:12,bat:4700,cam:50,w:198,os:"Android"},
+{n:"Xiaomi 15",b:"Xiaomi",scr:6.36,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:5240,cam:50,w:191,os:"Android"},
+{n:"OnePlus 13",b:"OnePlus",scr:6.82,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:6000,cam:50,w:210,os:"Android"},
+{n:"Galaxy A56",b:"Samsung",scr:6.7,hz:120,chip:"Exynos 1580",ram:8,bat:5000,cam:50,w:198,os:"Android"},
+{n:"iPhone 16 Pro",b:"Apple",scr:6.3,hz:120,chip:"Apple A18 Pro",ram:8,bat:3582,cam:48,w:199,os:"iOS"},
+{n:"iPhone 16 Pro Max",b:"Apple",scr:6.9,hz:120,chip:"Apple A18 Pro",ram:8,bat:4685,cam:48,w:227,os:"iOS"},
+{n:"iPhone 16e",b:"Apple",scr:6.1,hz:60,chip:"Apple A18",ram:8,bat:3961,cam:48,w:167,os:"iOS"},
+{n:"iPhone 15",b:"Apple",scr:6.1,hz:60,chip:"Apple A16 Bionic",ram:6,bat:3349,cam:48,w:171,os:"iOS"},
+{n:"Galaxy S25 Ultra",b:"Samsung",scr:6.9,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:5000,cam:200,w:218,os:"Android"},
+{n:"Galaxy S25+",b:"Samsung",scr:6.7,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:4900,cam:50,w:190,os:"Android"},
+{n:"Galaxy S24 FE",b:"Samsung",scr:6.7,hz:120,chip:"Exynos 2400e",ram:8,bat:4700,cam:50,w:213,os:"Android"},
+{n:"Galaxy A36",b:"Samsung",scr:6.7,hz:120,chip:"Snapdragon 6 Gen 3",ram:6,bat:5000,cam:50,w:195,os:"Android"},
+{n:"Galaxy A16",b:"Samsung",scr:6.7,hz:90,chip:"Helio G99",ram:4,bat:5000,cam:50,w:200,os:"Android"},
+{n:"Pixel 9 Pro",b:"Google",scr:6.3,hz:120,chip:"Tensor G4",ram:16,bat:4700,cam:50,w:199,os:"Android"},
+{n:"Pixel 9 Pro XL",b:"Google",scr:6.8,hz:120,chip:"Tensor G4",ram:16,bat:5060,cam:50,w:221,os:"Android"},
+{n:"Pixel 9a",b:"Google",scr:6.3,hz:120,chip:"Tensor G4",ram:8,bat:5100,cam:48,w:186,os:"Android"},
+{n:"Xiaomi 14T",b:"Xiaomi",scr:6.67,hz:144,chip:"Dimensity 8300 Ultra",ram:12,bat:5000,cam:50,w:195,os:"Android"},
+{n:"Redmi Note 14 Pro",b:"Xiaomi",scr:6.67,hz:120,chip:"Dimensity 7300 Ultra",ram:8,bat:5110,cam:200,w:190,os:"Android"},
+{n:"Redmi Note 13",b:"Xiaomi",scr:6.67,hz:120,chip:"Snapdragon 685",ram:6,bat:5000,cam:108,w:188,os:"Android"},
+{n:"POCO F7 Pro",b:"Xiaomi",scr:6.67,hz:120,chip:"Snapdragon 8 Gen 3",ram:12,bat:6000,cam:50,w:222,os:"Android"},
+{n:"OnePlus 13R",b:"OnePlus",scr:6.78,hz:120,chip:"Snapdragon 8 Gen 3",ram:12,bat:6000,cam:50,w:206,os:"Android"},
+{n:"Nothing Phone (3a)",b:"Nothing",scr:6.77,hz:120,chip:"Snapdragon 7s Gen 3",ram:8,bat:5000,cam:50,w:201,os:"Android"},
+{n:"Edge 50 Fusion",b:"Motorola",scr:6.7,hz:144,chip:"Snapdragon 7s Gen 2",ram:8,bat:5000,cam:50,w:174,os:"Android"},
+{n:"Magic7 Pro",b:"Honor",scr:6.8,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:5270,cam:50,w:223,os:"Android"},
+{n:"GT 7 Pro",b:"realme",scr:6.78,hz:120,chip:"Snapdragon 8 Elite",ram:12,bat:6500,cam:50,w:222,os:"Android"},
+{n:"X200",b:"vivo",scr:6.67,hz:120,chip:"Dimensity 9400",ram:12,bat:5800,cam:50,w:197,os:"Android"},
+{n:"Find X8",b:"OPPO",scr:6.59,hz:120,chip:"Dimensity 9400",ram:12,bat:5630,cam:50,w:193,os:"Android"}
+];
+var CAM={'iPhone 16':['48 + 12',2,10,12],'Galaxy S25':['50 + 12 + 10',3,30,12],'Pixel 9':['50 + 48',2,8,10.5],'Xiaomi 15':['50 + 50 + 50',3.2,60,32],'OnePlus 13':['50 + 50 + 50',3,120,32],'Galaxy A56':['50 + 12 + 5',0,8,12],
+'iPhone 16 Pro':['48 + 48 + 12',5,25,12],'iPhone 16 Pro Max':['48 + 48 + 12',5,25,12],'iPhone 16e':['48',0,10,12],'iPhone 15':['48 + 12',0,10,12],
+'Galaxy S25 Ultra':['200 + 50 + 10 + 50',5,100,12],'Galaxy S25+':['50 + 12 + 10',3,30,12],'Galaxy S24 FE':['50 + 12 + 8',3,30,10],'Galaxy A36':['50 + 8 + 5',0,10,12],'Galaxy A16':['50 + 5 + 2',0,8,13],
+'Pixel 9 Pro':['50 + 48 + 48',5,30,42],'Pixel 9 Pro XL':['50 + 48 + 48',5,30,42],'Pixel 9a':['48 + 13',0,8,13],
+'Xiaomi 14T':['50 + 50 + 12',2,10,32],'Redmi Note 14 Pro':['200 + 8 + 2',0,10,20],'Redmi Note 13':['108 + 8 + 2',0,10,16],'POCO F7 Pro':['50 + 8',0,10,20],
+'OnePlus 13R':['50 + 50 + 8',2,30,16],'Nothing Phone (3a)':['50 + 50 + 8',2,30,32],'Edge 50 Fusion':['50 + 13',0,10,32],'Magic7 Pro':['50 + 50 + 200',3,100,50],'GT 7 Pro':['50 + 8 + 50',3,120,16],'X200':['50 + 50 + 50',3,100,32],'Find X8':['50 + 50 + 50',3,120,32]};
+PH.forEach(function(p){var c=CAM[p.n]||['',0,0,0];p.cams=c[0];p.oz=c[1];p.dz=c[2];p.sf=c[3];});
+function ico(p){var h=0,k,j,c='';for(k=0;k<p.b.length;k++)h=(h*31+p.b.charCodeAt(k))%360;var n=Math.min(4,p.cams.split('+').length);for(j=0;j<n;j++)c+='<circle cx="'+(j%2?27:15)+'" cy="'+(13+Math.floor(j/2)*11)+'" r="4" fill="#10131f" stroke="#fff" stroke-opacity=".5"/>';return '<svg width="44" height="72" viewBox="0 0 44 72" aria-hidden="true"><rect x="2" y="2" width="40" height="68" rx="9" fill="hsl('+h+',50%,52%)"/>'+c+'</svg>';}
+function ico2(p){var h=0,k,s='',b=p.b,n=Math.min(4,p.cams.split('+').length);for(k=0;k<b.length;k++)h=(h*31+b.charCodeAt(k))%360;
+function L(x,y,r){return `<circle cx='${x}' cy='${y}' r='${r}' fill='#10131f' stroke='#fff' stroke-opacity='.55'/>`;}
+if(b==='Apple'){s="<rect x='7' y='7' width='24' height='24' rx='7' fill='#000' fill-opacity='.25'/>";s+=n===1?L(19,19,5):n===2?L(14,14,5)+L(24,24,5):L(14,14,5)+L(25,14,5)+L(19.5,25,5);}
+else if(b==='Google'){s="<rect x='2' y='14' width='40' height='14' rx='7' fill='#000' fill-opacity='.3'/>";for(k=0;k<Math.min(n,3);k++)s+=L(n===2?15+k*14:10+k*12,21,4.5);}
+else if(b==='Samsung'||b==='Motorola'||b==='Nothing'){for(k=0;k<n;k++)s+=L(12,10+k*10,4);}
+else{s="<rect x='6' y='6' width='26' height='26' rx='13' fill='#000' fill-opacity='.25'/>";for(k=0;k<n;k++)s+=L(k%2?25:15,k<2?15:25,4.5);}
+return `<svg width='44' height='72' viewBox='0 0 44 72' aria-hidden='true'><rect x='2' y='2' width='40' height='68' rx='9' fill='hsl(${h},50%,52%)'/>${s}</svg>`;}
+var ROWS=[
+["scr","Экран, дюймы",1],["hz","Частота экрана, Гц",1],["chip","Процессор",0],["ram","Оперативка, ГБ",1],
+["bat","Батарея, мАч",1],["cam","Основная камера, Мп",1],["cams","Все камеры, Мп",0],["oz","Оптический зум, x",1],["dz","Цифровой зум, до x",1],["sf","Фронтальная, Мп",1],["w","Вес, г",-1],["os","Система",0]
+];
+var sel=[];
+var grid=document.getElementById("grid"),res=document.getElementById("res"),msg=document.getElementById("msg");
+function drawGrid(){
+grid.innerHTML="";
+var qv=document.getElementById("q").value.trim().toLowerCase(),bv=document.getElementById("br").value,shown=0;
+PH.forEach(function(p,i){
+if(bv&&p.b!==bv)return;
+if(qv&&(p.b+" "+p.n).toLowerCase().indexOf(qv)<0)return;
+shown++;
+var b=document.createElement("button");
+b.type="button";b.className="p";b.setAttribute("aria-pressed",sel.indexOf(i)>-1);
+b.innerHTML=ico2(p)+"<small>"+p.b+"</small><strong>"+p.n+"</strong><span>"+p.bat+" мАч · "+p.cam+" Мп</span>";
+b.onclick=function(){toggle(i)};
+grid.appendChild(b);
+});
+if(!shown)grid.innerHTML='<div class="none">Ничего не нашли. Попробуй другое название или бренд.</div>';
+}
+function toggle(i){
+var k=sel.indexOf(i);
+if(k>-1){sel.splice(k,1);msg.textContent="";}
+else if(sel.length>=3){msg.textContent="Можно сравнить до трёх телефонов. Сними один, чтобы добавить другой.";return;}
+else{sel.push(i);msg.textContent="";}
+draw();
+}
+function draw(){upd();drawGrid();drawTable();}
+function drawTable(){
+if(sel.length>=2&&!ST.u[ukey()]){gate();return;}
+renderTable();
+}
+function renderTable(){
+if(sel.length<2){
+res.innerHTML='<div class="empty">'+(sel.length?"Выбери ещё один телефон, чтобы увидеть сравнение.":"Выбери два или три телефона выше, и здесь появится таблица.")+"</div>";
+return;
+}
+var h='<div class="tw"><table><thead><tr><th></th>';
+sel.forEach(function(i){h+="<th>"+PH[i].n+"</th>";});
+h+="</tr></thead><tbody>";
+ROWS.forEach(function(r){
+var key=r[0],dir=r[2],best=null;
+if(dir){
+var vals=sel.map(function(i){return PH[i][key];});
+best=dir>0?Math.max.apply(null,vals):Math.min.apply(null,vals);
+var same=vals.every(function(v){return v===vals[0];});
+if(same)best=null;
+}
+h+="<tr><th scope=\"row\">"+r[1]+"</th>";
+sel.forEach(function(i){
+var v=PH[i][key];
+h+="<td"+(best!==null&&v===best?' class="best"':"")+">"+(key==="oz"&&!v?"нет":v)+"</td>";
+});
+h+="</tr>";
+});
+h+='<tr><th scope="row">Цена</th>';
+sel.forEach(function(i){var u=AFF!=="#"?AFF:"https://yandex.ru/search/?text="+encodeURIComponent("купить "+PH[i].b+" "+PH[i].n+" цена");h+='<td><a class="buy" href="'+u+'" target="_blank" rel="noopener sponsored">Смотреть цену</a></td>';});
+h+="</tr></tbody></table></div>";
+res.innerHTML=h;
+}
+document.getElementById("clear").onclick=function(){sel=[];msg.textContent="";draw();};
+var brs=[];PH.forEach(function(p){if(brs.indexOf(p.b)<0)brs.push(p.b);});
+var bsel=document.getElementById("br");
+bsel.innerHTML='<option value="">Все бренды</option>'+brs.map(function(x){return '<option>'+x+'</option>';}).join("");
+var ST={day:"",free:0,bonus:0,u:{}};
+function today(){return new Date().toISOString().slice(0,10);}
+try{var raw=localStorage.getItem("pm1");if(raw)ST=JSON.parse(raw);}catch(e){}
+if(ST.day!==today()){ST.day=today();ST.free=1+Math.floor(Math.random()*2);ST.bonus=ST.bonus||0;ST.u={};}
+function save(){try{localStorage.setItem("pm1",JSON.stringify(ST));}catch(e){}}
+function ukey(){return sel.slice().sort().join("-");}
+function upd(){document.getElementById("bal").textContent="Сегодня осталось: "+(ST.free+ST.bonus)+" ("+ST.free+" бесплатных, "+ST.bonus+" купленных)";}
+function gate(){
+var t=ST.free+ST.bonus;
+if(t>0){
+res.innerHTML='<div class="empty"><p>Открыть сравнение? Спишется 1 сравнение, у тебя их осталось '+t+'.</p><button class="buy" id="open" type="button">Открыть сравнение</button></div>';
+document.getElementById("open").onclick=function(){if(ST.free>0)ST.free--;else ST.bonus--;ST.u[ukey()]=1;save();draw();};
+}else{
+res.innerHTML='<div class="empty"><p>Сравнения на сегодня закончились. Новые появятся завтра, или докупи их в магазине.</p><button class="buy" id="go" type="button">Открыть магазин</button></div>';
+document.getElementById("go").onclick=openShop;
+}
+}
+var PACKS=[[5,49],[15,129],[50,349]];
+function openShop(){
+var s=document.getElementById("shop");s.hidden=false;
+s.innerHTML='<h2>Магазин сравнений</h2><p class="note">Демо-режим: оплата понарошку, деньги не списываются.</p><div class="packs">'+PACKS.map(function(p,i){return '<div class="pack"><b>'+p[0]+' сравнений</b><span>'+p[1]+' ₽</span><button class="buy" data-i="'+i+'" type="button">Купить</button></div>';}).join("")+'</div><button class="ghost" id="shut" type="button">Закрыть</button>';
+s.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var n=PACKS[b.dataset.i][0];ST.bonus+=n;save();msg.textContent="Куплено сравнений: "+n+" (демо). Теперь их у тебя "+(ST.free+ST.bonus)+".";draw();};});
+document.getElementById("shut").onclick=function(){s.hidden=true;};
+s.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+document.getElementById("shopbtn").onclick=openShop;
+bsel.onchange=drawGrid;
+document.getElementById("q").oninput=drawGrid;
+draw();
+</script>
+</body>
+</html>
