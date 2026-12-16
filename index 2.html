@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PhoneMog: сравни телефоны</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Выбери до трёх смартфонов и сравни батарею, экран, камеру и вес. Каждый день бесплатные сравнения.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Unbounded:wght@600&display=swap">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#5d6b86;--line:#d5dbe7;--acc:#4b3bff;--acc-ink:#fff;--best:#d6f58a;--best-ink:#1d2b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c30;--ink:#e8ebf5;--mute:#9aa5c0;--line:#2a3050;--acc:#8f86ff;--acc-ink:#0f1220;--best:#33440f;--best-ink:#d6f58a}}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 clamp(26px,7vw,40px)/1.1 Unbounded,Manrope,sans-serif;margin:8px 0 10px}
+h2{font:600 18px Unbounded,Manrope,sans-serif;margin:0 0 12px}
+p{margin:0 0 12px;color:var(--mute)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:16px 0}
+.bar b{font-size:18px}
+.tabs{display:flex;gap:8px;margin:18px 0}
+.tab{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px Manrope,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.head{display:flex;justify-content:space-between;align-items:center}
+.link{background:none;border:0;color:var(--acc);font:600 14px Manrope,sans-serif;cursor:pointer;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px;text-align:left;font:600 14px Manrope,sans-serif;cursor:pointer}
+.ph small{display:block;color:var(--mute);font-weight:400}
+.ph[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.btn{display:inline-block;background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:13px 18px;font:800 15px Manrope,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.go{width:100%;margin:16px 0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+th{font-weight:800}
+td:first-child{color:var(--mute);font-size:14px}
+tr:last-child td{border-bottom:0}
+td.best{background:var(--best);color:var(--best-ink);font-weight:800}
+.packs{display:grid;gap:10px}
+.pack{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.pack b{font-size:18px}
+.pack span{color:var(--mute);font-size:14px;display:block}
+.promo{display:flex;gap:8px;margin-top:8px}
+input{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Manrope,sans-serif;text-transform:uppercase}
+.msg{min-height:22px;font-size:14px;margin-top:8px}
+.note{font-size:13px;margin-top:18px}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(5,8,20,.7);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.box{background:var(--card);border-radius:18px;padding:22px;max-width:380px;width:100%}
+.box .btn{width:100%;margin-top:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Сравни телефоны за минуту</h1>
+  <p>Выбери до трёх моделей и увидишь, у какой лучше батарея, экран, камера и вес.</p>
+
+  <div class="bar" aria-live="polite">
+    <div>Сегодня осталось<br><b id="left">…</b></div>
+    <div style="text-align:right;color:var(--mute);font-size:14px">Сброс через<br><b id="timer" style="color:var(--ink)">--:--:--</b></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-t="cmp">Сравнение</button>
+    <button class="tab" role="tab" aria-selected="false" data-t="shop">Магазин</button>
+  </div>
+
+  <section id="cmp">
+    <div class="head"><h2>Модели</h2><button class="link" id="reset">Сбросить выбор</button></div>
+    <div class="grid" id="list"></div>
+    <button class="btn go" id="go" disabled>Сравнить</button>
+    <div id="out" hidden>
+      <div class="scroll"><table id="tbl"></table></div>
+    </div>
+    <p class="note">Характеристики примерные, сверяй с сайтами производителей.</p>
+  </section>
+
+  <section id="shop" hidden>
+    <h2>Докупить сравнения</h2>
+    <p>Бесплатно каждый день дают от 1 до 3 сравнений, сколько повезёт. Закончились? Бери пакет: жми «Купить», откроется Telegram, оплачиваешь и получаешь промокод.</p>
+    <div class="packs" id="packs"></div>
+    <h2 style="margin-top:24px">Есть промокод?</h2>
+    <div class="promo"><input id="code" placeholder="Введи код" autocomplete="off"><button class="btn" id="apply">Применить</button></div>
+    <div class="msg" id="msg" role="status"></div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="box">
+    <h2>Сравнения на сегодня кончились</h2>
+    <p>Новые бесплатные придут через <b id="timer2">--:--:--</b>. Или докупи пакет прямо сейчас.</p>
+    <button class="btn" id="toShop">Открыть магазин</button>
+    <button class="btn ghost" id="close">Подожду до завтра</button>
+  </div>
+</div>
+
+<script>
+/* ===== НАСТРОЙКИ ===== */
+var TG = "ukack";
+var FREE_MIN = 1, FREE_MAX = 3;
+var PACKS = [
+  {n:1,   price:"15 ₽"},
+  {n:15,  price:"50 ₽"},
+  {n:50,  price:"349 ₽"},
+  {n:100, price:"699 ₽"},
+  {n:250, price:"899 ₽"},
+  {n:500, price:"1099 ₽"},
+  {n:0,   price:"1599 ₽"}   /* n:0 = безлимит */
+];
+/* Промокоды: "КОД": сколько сравнений даёт. Каждый код работает один раз на устройство. */
+var CODES = {
+  "PM-DEMO-5": 5,
+  "PM-DEMO-INF": "inf"   /* "inf" = безлимит */
+};
+/* Модели: имя, экран ", частота Гц, батарея мАч, камера Мп, вес г */
+var PHONES = [
+  {n:"iPhone 16",           s:6.1, hz:60,  b:3561, c:48,  w:170},
+  {n:"iPhone 16 Pro",       s:6.3, hz:120, b:3582, c:48,  w:199},
+  {n:"Galaxy S24",          s:6.2, hz:120, b:4000, c:50,  w:167},
+  {n:"Galaxy S24 Ultra",    s:6.8, hz:120, b:5000, c:200, w:232},
+  {n:"Pixel 9",             s:6.3, hz:120, b:4700, c:50,  w:198},
+  {n:"Xiaomi 14",           s:6.36,hz:120, b:4610, c:50,  w:193},
+  {n:"Redmi Note 13 Pro",   s:6.67,hz:120, b:5100, c:200, w:187},
+  {n:"OnePlus 12",          s:6.82,hz:120, b:5400, c:50,  w:220}
+];
+var ROWS = [
+  {k:"s", l:"Экран", u:'"', best:"max"},
+  {k:"hz",l:"Частота", u:" Гц", best:"max"},
+  {k:"b", l:"Батарея", u:" мАч", best:"max"},
+  {k:"c", l:"Камера", u:" Мп", best:"max"},
+  {k:"w", l:"Вес", u:" г", best:"min"}
+];
+
+/* ===== СОСТОЯНИЕ (хранится в браузере) ===== */
+var KEY = "phonemog.v1";
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function load(){
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!s) s={paid:0,used:[],day:"",free:0,done:0,seen:[]};
+  if(s.day!==today()){
+    s.day=today();
+    s.free=FREE_MIN+Math.floor(Math.random()*(FREE_MAX-FREE_MIN+1));
+    s.done=0; s.seen=[];
+  }
+  return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var st=load(); save();
+function left(){return st.unlimited?Infinity:Math.max(0,st.free-st.done)+st.paid}
+function word(n){var a=n%10,b=n%100;return (a===1&&b!==11)?"сравнение":(a>=2&&a<=4&&(b<12||b>14))?"сравнения":"сравнений"}
+
+/* ===== ИНТЕРФЕЙС ===== */
+var $=function(i){return document.getElementById(i)};
+var picked=[];
+
+function renderLeft(){$("left").textContent=st.unlimited?"∞ безлимит":left()+" "+word(left())}
+function renderList(){
+  $("list").innerHTML="";
+  PHONES.forEach(function(p,i){
+    var b=document.createElement("button");
+    b.className="ph";b.type="button";
+    b.setAttribute("aria-pressed",picked.indexOf(i)>-1);
+    b.innerHTML=p.n+"<small>"+p.s+'" · '+p.b+" мАч</small>";
+    b.onclick=function(){
+      var at=picked.indexOf(i);
+      if(at>-1)picked.splice(at,1);
+      else if(picked.length<3)picked.push(i);
+      renderList();
+    };
+    $("list").appendChild(b);
+  });
+  $("go").disabled=picked.length<2;
+}
+function show(){
+  var ps=picked.map(function(i){return PHONES[i]});
+  var h="<tr><th></th>"+ps.map(function(p){return "<th>"+p.n+"</th>"}).join("")+"</tr>";
+  ROWS.forEach(function(r){
+    var vals=ps.map(function(p){return p[r.k]});
+    var t=r.best==="max"?Math.max.apply(0,vals):Math.min.apply(0,vals);
+    var tie=vals.every(function(v){return v===vals[0]});
+    h+="<tr><td>"+r.l+"</td>"+vals.map(function(v){
+      return '<td'+(v===t&&!tie?' class="best"':'')+'>'+v+r.u+'</td>';
+    }).join("")+"</tr>";
+  });
+  $("tbl").innerHTML=h;$("out").hidden=false;
+}
+$("go").onclick=function(){
+  var id=picked.slice().sort().join("-");
+  if(st.seen.indexOf(id)>-1){show();return}   /* тот же набор повторно не списывается */
+  if(left()<1){$("out").hidden=true;$("modal").hidden=false;return}
+  if(!st.unlimited){if(st.done<st.free)st.done++;else st.paid--;}
+  st.seen.push(id);save();renderLeft();show();
+};
+$("reset").onclick=function(){picked=[];$("out").hidden=true;renderList()};
+
+/* вкладки */
+function tab(t){
+  $("cmp").hidden=t!=="cmp";$("shop").hidden=t!=="shop";
+  document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
+}
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+$("toShop").onclick=function(){$("modal").hidden=true;tab("shop")};
+$("close").onclick=function(){$("modal").hidden=true};
+
+/* магазин */
+PACKS.forEach(function(p){
+  var name=p.n?p.n+" "+word(p.n):"Безлимит";
+  var msg="Привет! Хочу купить: "+name+" ("+p.price+") на PhoneMog";
+  var d=document.createElement("div");d.className="pack";
+  d.innerHTML="<div><b>"+name+"</b><span>"+p.price+"</span></div>"+
+    '<a class="btn" target="_blank" rel="noopener" href="https://t.me/'+TG+"?text="+encodeURIComponent(msg)+'">Купить</a>';
+  $("packs").appendChild(d);
+});
+$("apply").onclick=function(){
+  var c=$("code").value.trim().toUpperCase(),m=$("msg");
+  if(!c){m.textContent="Впиши промокод.";return}
+  if(st.used.indexOf(c)>-1){m.textContent="Этот код уже применён.";return}
+  if(!CODES[c]){m.textContent="Код не найден. Проверь, всё ли набрано верно.";return}
+  var v=CODES[c];
+  if(v==="inf")st.unlimited=true;else st.paid+=v;
+  st.used.push(c);save();renderLeft();$("code").value="";
+  m.textContent=v==="inf"?"Готово! Безлимит активирован.":"Готово! Добавлено: "+v+" "+word(v)+".";
+};
+
+/* таймер до полуночи */
+function tick(){
+  var n=new Date(),e=new Date(n);e.setHours(24,0,0,0);
+  var s=Math.floor((e-n)/1000);
+  if(s<=0){st=load();save();renderLeft();s=0}
+  var f=function(x){return (x<10?"0":"")+x};
+  var t=f(Math.floor(s/3600))+":"+f(Math.floor(s%3600/60))+":"+f(s%60);
+  $("timer").textContent=t;$("timer2").textContent=t;
+}
+setInterval(tick,1000);tick();renderLeft();renderList();
+</script>
+</body>
+</html>
